@@ -17,11 +17,14 @@ export class Video {
     duration?: string;
 
     @Column()
+    lessonId?: number;
+
+    @Column()
     description?: string;
 
     @Column( { enum: ['UPLOADED', 'PROCESSING', 'READY', 'FAILED'], default: 'PROCESSING' } )
     status?: string;
 
-    @ManyToOne(() => Lesson, (lesson) => lesson.video)
+    @ManyToOne(() => Lesson, (lesson) => lesson.videoId)
     lesson?: Lesson;
 }

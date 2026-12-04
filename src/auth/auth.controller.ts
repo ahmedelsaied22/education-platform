@@ -6,7 +6,6 @@ import { VerifyEmailDTO } from 'src/common/DTO`s/auth/verifyEmail.dto';
 import { LoginDTO } from 'src/common/DTO`s/auth/login.dto';
 import { AuthGaurd, type AuthReq } from 'src/common/Gaurds/auth.guard';
 import { ApiBody } from '@nestjs/swagger';
-import { IsEmail } from 'class-validator';
 import { ResendVerification } from 'src/common/DTO`s/auth/resendVerification.dto';
 
 @Controller('auth')

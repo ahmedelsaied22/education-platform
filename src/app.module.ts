@@ -9,6 +9,13 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { VideoModule } from './vdoCipher/vdoCipher.module';
 import { LessonsModule } from './lessons/lessons.module';
 import { SectionsModule } from './sections/sections.module';
+import { PaymentModule } from './payment/payment.module';
+import { WalletModule } from './wallet/wallet.module';
+import { WalletService } from './wallet/wallet.service';
+import { LedgerModule } from './ledger/ledger.module';
+import { TransactionsModule } from './transactions/transactions.module';
+import { DestinationModule } from './destination/destination.module';
+import { PayoutModule } from './payout/payout.module';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true }),
@@ -29,7 +36,13 @@ import { SectionsModule } from './sections/sections.module';
     CloudinaryModule,
     VideoModule,
     LessonsModule,
-    SectionsModule
+    SectionsModule,
+    PaymentModule,
+    WalletModule,
+    LedgerModule,
+    TransactionsModule,
+    DestinationModule,
+    PayoutModule
   ],
   controllers: [AppController],
   providers: [AppService],

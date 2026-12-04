@@ -1,9 +1,10 @@
-import { Column, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn, Unique } from "typeorm";
 import { Section } from "./section.entity";
-import { LessonProgress } from "./lessonProgress.entity";
+import { LessonProgress, ProgressStatus } from "./lessonProgress.entity";
 import { Video } from "./video.entity";
 
 @Entity()
+@Unique(['sectionId', 'order'])
 export class Lesson {
     @PrimaryGeneratedColumn()
     id?: number;
@@ -12,12 +13,15 @@ export class Lesson {
     title?: string;
 
     @Column()
-    videoUrl?: string;
+    sectionId?: number;
+
+    @Column()
+    videoId?: number;
 
     // order of the lesson in the section
     @Column()
     order?: number;
-
+    
     @ManyToOne(() => Section, (section) => section.lessons, { onDelete: "CASCADE" })
     section?: Section;
 

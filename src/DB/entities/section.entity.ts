@@ -3,7 +3,7 @@ import { Course } from "./course.entity";
 import { Lesson } from "./lesson.entity";
 
 @Entity()
-@Unique(['courseId', 'order'])
+@Unique(['courseId','title', 'order'])
 export class Section {
     @PrimaryGeneratedColumn()
     id?: number;

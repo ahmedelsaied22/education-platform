@@ -1,7 +1,7 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/DB/entities/user.entity';
-import { Repository } from 'typeorm/browser/repository/Repository.js';
+import { DataSource, Repository } from 'typeorm';
 import { JWTService } from 'src/utils/security/token';
 import { generateOTP } from 'src/utils/email/createOTP';
 import { SendEmail } from 'src/utils/email/send-email';
@@ -9,15 +9,21 @@ import { Compare, Hash } from 'src/utils/security/hash';
 import { VerifyEmailDTO } from 'src/common/DTO`s/auth/verifyEmail.dto';
 import { LoginDTO } from 'src/common/DTO`s/auth/login.dto';
 import { ResendVerification } from 'src/common/DTO`s/auth/resendVerification.dto';
+import { WalletService } from 'src/wallet/wallet.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(User) private readonly userRepository: Repository<User>,
     private readonly JwtService: JWTService,
+    private readonly walletService: WalletService,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
+  // needs some tests
   async register(userData: Partial<User>) {
+    return this.dataSource.transaction(async (manager) => {
     const userExist = await this.userRepository.findOne({
       where: {
         email: userData.email,
@@ -29,13 +35,14 @@ export class AuthService {
       );
 
     const user = this.userRepository.create(userData);
+    await manager.save(user)
 
     const otp = generateOTP();
     const hashedOTP = await Hash(otp);
     const hashedPass = await Hash(String(userData.password))
 
     await SendEmail({
-      to: user.email as  string,
+      to: user.email as string,
       subject: 'Verify your account',
       html: String(otp),
     });
@@ -43,12 +50,20 @@ export class AuthService {
     user.password = hashedPass;
     user.otp = hashedOTP;
     user.otpExpiredAt = new Date(Date.now() + 1000 * 60)
-    await this.userRepository.save(user);
+    await manager.save(user);
+
+    console.log('before going to wallet service directly')
+    const createWalletResult = await this.walletService.createWallet(user, manager);
 
     return {
       msg: 'user created successfully',
       status: 201,
+      data: {
+        user,
+        createWalletResult
+      } 
     };
+    })
   }
 
   async verifyEmail({ email, otp }: VerifyEmailDTO) {

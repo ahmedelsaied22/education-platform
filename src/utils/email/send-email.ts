@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import nodemailer from 'nodemailer';
 
 export const SendEmail = ({
@@ -28,9 +29,10 @@ export const SendEmail = ({
       subject: 'email OTP',
       html,
     });
-    console.log(info);
+    // console.log(info);
   };
   main().catch((err) => {
     console.log(`Sending Email Error => ${err}`);
+    throw new BadRequestException(`Sending Email Error => ${err}`);
   });
 };

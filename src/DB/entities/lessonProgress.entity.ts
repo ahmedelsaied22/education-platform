@@ -2,7 +2,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToMany, ManyToOne, On
 import { User } from "./user.entity";
 import { Lesson } from "./lesson.entity";
 
-const enum ProgressStatus {
+export const enum ProgressStatus {
     NOT_STARTED = "NOT_STARTED",
     IN_PROGRESS = "IN_PROGRESS",
     COMPLETED = "COMPLETED"
@@ -26,7 +26,7 @@ export class LessonProgress {
     @JoinColumn({ name: "lessonId" })
     lesson?: Lesson;
 
-    @ManyToOne(() => User, (user) => user.lessonProgresses, { onDelete: "CASCADE" })
+    @ManyToOne(() => User, (user) => user.lessonProgress, { onDelete: "CASCADE" })
     @JoinColumn({ name: "userId" })
     student?: User;
 }

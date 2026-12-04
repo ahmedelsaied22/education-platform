@@ -4,8 +4,10 @@ import { Order } from "./order.entity";
 import { LessonProgress } from "./lessonProgress.entity";
 import { Review } from "./review.entity";
 import { Withdrawal } from "./withdrawal.entity";
+import { Wallet } from "./wallet.entity";
+import { WithdrawalDestination } from "./withdrawal-destination.entity";
 
-export const enum UserRole {
+export enum UserRole {
     STUDENT = "student",
     INSTRUCTOR = "instructor",
     ADMIN = "admin"
@@ -74,11 +76,19 @@ export class User {
     orders?: Order[];
 
     @OneToMany(() => LessonProgress, (lessonProgress) => lessonProgress.student)
-    lessonProgresses?: LessonProgress[];
+    lessonProgress?: LessonProgress[];
 
     @OneToMany(() => Review, (review) => review.student)
     reviews?: Review[];
 
-    @OneToMany(() => Withdrawal, (withdrawal) => withdrawal.instructor)
+    @OneToMany(() => Withdrawal, (withdrawal) => withdrawal.user)
     withdrawals?: Withdrawal[];
+
+    @OneToMany(() => Wallet, (wallet) => wallet.user)
+    // @JoinColumn({ name: "userId" })
+    wallets ?: Wallet
+
+    @OneToMany(() => WithdrawalDestination, (withdrawalDestination) => withdrawalDestination.user)
+    withdrawalDestinations ?: WithdrawalDestination ;
+
 }

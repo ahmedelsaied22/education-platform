@@ -11,9 +11,10 @@ import { User } from 'src/DB/entities/user.entity';
 import { TypeOrmModule } from '@nestjs/typeorm/dist/typeorm.module';
 import { Video } from 'src/DB/entities/video.entity';
 import { Course } from 'src/DB/entities/course.entity';
+import { Lesson } from 'src/DB/entities/lesson.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Video, Course]) ,CloudinaryModule],
+  imports: [TypeOrmModule.forFeature([User, Video, Course, Lesson]) ,CloudinaryModule],
   controllers: [VdoCipherController, CloudinaryController],
   providers: [VdoCipherService, JWTService, JwtService, CloudinaryService, CloudinaryProvider, Video, Course],
 })

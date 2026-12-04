@@ -6,15 +6,25 @@ import { UserRole } from 'src/DB/entities/user.entity';
 import { FileInterceptor } from '@nestjs/platform-express/multer/interceptors/file.interceptor';
 import { createVideoDto } from 'src/common/DTO`s/vdoCipher/createvideo.dto';
 
-@Controller('vdocipher')
+@Controller('courses/:courseId/sections/:sectionId/lessons/:lessonId')
 export class VdoCipherController {
     constructor(private readonly vdoService: VdoCipherService) {}
 
     @Post('upload-url')
     @UseGuards(AuthGaurd, RolesGuard)
     @Roles(UserRole.INSTRUCTOR, UserRole.ADMIN)
-    async getUploadUrl(@Body() body: createVideoDto) {
-        return await this.vdoService.getUploadRequest(body);
+    async getUploadUrl(
+        @Body() body: createVideoDto,
+        @Param('coureId') courseId: number,
+        @Param('sectionId') sectionId: number,
+        @Param('lessonId') lessonId: number,
+    ) {
+        const ids = {
+            courseId,
+            sectionId,
+            lessonId
+        }
+        return await this.vdoService.getUploadRequest(body, ids);
     }
 
     @Get('status/:id')

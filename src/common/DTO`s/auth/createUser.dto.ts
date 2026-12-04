@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
-import { IsEmail, IsNotEmpty, IsNumber, IsString, Max, Min, MinLength } from "class-validator"
+import { IsEmail, IsEnum, IsNotEmpty, IsNumber, IsString, Matches, Max, Min, MinLength } from "class-validator"
+import { UserRole } from "src/DB/entities/user.entity";
 
 export class CreateUserDTO {
     @Transform(({value}) => value.trim())
@@ -20,10 +21,12 @@ export class CreateUserDTO {
     @ApiProperty()
     readonly password?: string;
 
-    @IsString()
-    readonly role?: string;
+    @IsEnum(UserRole)
+    @ApiProperty({ default: UserRole.STUDENT })
+    readonly role?: UserRole = UserRole.STUDENT;
 
     @IsString()
+    @Matches(/^01[0125][0-9]{8}$/)
     @ApiProperty()
     readonly phone?: string;
 

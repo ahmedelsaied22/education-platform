@@ -10,6 +10,7 @@ import {
   videoStatus,
 } from 'src/common/DTO`s/vdoCipher/createvideo.dto';
 import { Course } from 'src/DB/entities/course.entity';
+import { Lesson } from 'src/DB/entities/lesson.entity';
 import { Video } from 'src/DB/entities/video.entity';
 import { Repository } from 'typeorm/browser/repository/Repository.js';
 
@@ -20,9 +21,15 @@ export class VdoCipherService {
     private readonly videoRepository: Repository<Video>,
     @InjectRepository(Course)
     private readonly courseRepository: Repository<Course>,
+    @InjectRepository(Lesson)
+    private readonly lessonRepository: Repository<Lesson>,
   ) {}
 
-  async getUploadRequest(body: createVideoDto) {
+  async getUploadRequest(body: createVideoDto, ids: {
+    courseId: number,
+    sectionId: number,
+    lessonId: number,
+  }) {
     try {
       const response = await axios.put(
         `${process.env.VDOCIPHER_API_URL as string}?title=${body.title as string}`,
@@ -41,6 +48,7 @@ export class VdoCipherService {
         description: body.description || ' ',
         duration: response.data.duration || '0',
         status: response.data.status || 'PROCESSING',
+        lessonId: ids.lessonId,
       };
       // console.log({videoData});
       if (!videoData.videoId) {
@@ -51,6 +59,9 @@ export class VdoCipherService {
 
       const video = this.videoRepository.create(videoData);
       await this.videoRepository.save(video);
+      await this.lessonRepository.update(ids.lessonId, {
+        videoId: video.id,
+      })
 
       // console.log(response);
       return {
